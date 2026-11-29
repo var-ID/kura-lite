@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kura-Lite — Bocil SMP Imut &amp; Romantic Viewfinder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,700;1,600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fff5f8;
+      --surface: #ffffff;
+      --surface-2: #ffe8f0;
+      --ink: #4a1c30;
+      --muted: #8f566e;
+      --line: rgba(236, 72, 153, 0.22);
+      --pink: #ec4899;
+      --pink-soft: #f472b6;
+      --rose: #fb7185;
+      --gold: #f59e0b;
+      --rec: #ff2a6d;
+      --topbar-bg: rgba(255, 245, 248, 0.88);
+      --dock-bg: rgba(255, 236, 243, 0.94);
+      --track-bg: rgba(236, 72, 153, 0.16);
+      --glow-pink: rgba(244, 114, 182, 0.22);
+      --glow-rose: rgba(251, 113, 133, 0.18);
+      --shadow-soft: 0 12px 32px rgba(236, 72, 153, 0.12);
+    }
+
+    [data-theme="berry"] {
+      --bg: #1c0b14;
+      --surface: #29111e;
+      --surface-2: #381729;
+      --ink: #ffeef5;
+      --muted: #d49bb3;
+      --line: rgba(244, 114, 182, 0.24);
+      --pink: #ff69b4;
+      --pink-soft: #f472b6;
+      --rose: #fda4af;
+      --gold: #fbbf24;
+      --rec: #ff3b7f;
+      --topbar-bg: rgba(28, 11, 20, 0.88);
+      --dock-bg: rgba(36, 14, 26, 0.94);
+      --track-bg: rgba(255, 182, 217, 0.18);
+      --glow-pink: rgba(255, 105, 180, 0.18);
+      --glow-rose: rgba(251, 113, 133, 0.14);
+      --shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Quicksand', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      padding-bottom: 92px;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      background-image:
+        radial-gradient(circle at 12% 18%, var(--glow-pink), transparent 36%),
+        radial-gradient(circle at 88% 72%, var(--glow-rose), transparent 42%);
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      letter-spacing: 0.03em;
+    }
+
+    .serif-romantic {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .floating-ornaments {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .petal {
+      position: absolute;
+      top: -10%;
+      user-select: none;
+      opacity: 0.55;
+      animation: floatDown linear infinite;
+    }
+
+    @keyframes floatDown {
+      0% {
+        transform: translateY(-5vh) rotate(0deg) translateX(0px);
+        opacity: 0;
+      }
+      15% { opacity: 0.65; }
+      85% { opacity: 0.6; }
+      100% {
+        transform: translateY(110vh) rotate(360deg) translateX(28px);
+        opacity: 0;
+      }
+    }
+
+    .burst-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 999;
+      font-size: 20px;
+      animation: popFloat 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes popFloat {
+      0% {
+        transform: translate(-50%, -50%) scale(0.4);
+        opacity: 1;
+      }
+      60% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.35) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 20px;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(14px);
+      border-bottom: 1.5px solid var(--line);
+      font-size: 12px;
+    }
+
+    .rec-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+
+    .rec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 42, 109, 0.12);
+      color: var(--rec);
+      font-weight: 700;
+    }
+
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--rec);
+      box-shadow: 0 0 8px var(--rec);
+      animation: blink 1.1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.25; }
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 700;
+      transition: color 0.2s, transform 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--pink);
+      transform: translateY(-1px);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--pink);
+      transform: translateY(-1px);
+    }
+
+    .chip-btn.is-playing {
+      border-color: var(--pink);
+      background: var(--surface-2);
+      color: var(--pink);
+      box-shadow: 0 0 14px var(--glow-pink);
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #ff69b4, #ec4899);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(236, 72, 153, 0.32);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-pill:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 22px rgba(236, 72, 153, 0.42);
+    }
+
+    .btn-soft {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--pink);
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-soft:hover {
+      background: var(--surface-2);
+      border-color: var(--pink);
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .hero {
+      padding: 40px 0 34px;
+      border-bottom: 1.5px dashed var(--line);
+    }
+
+    .viewfinder-box {
+      position: relative;
+      border: 2px solid var(--line);
+      background:
+        radial-gradient(circle at 86% 16%, var(--glow-pink), transparent 48%),
+        radial-gradient(circle at 14% 86%, var(--glow-rose), transparent 52%),
+        var(--surface);
+      padding: 42px 28px;
+      border-radius: 26px;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+
+    .vf-corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: var(--pink);
+      opacity: 0.85;
+    }
+
+    .vf-tl { top: 14px; left: 14px; border-top: 3px solid; border-left: 3px solid; border-top-left-radius: 10px; }
+    .vf-tr { top: 14px; right: 14px; border-top: 3px solid; border-right: 3px solid; border-top-right-radius: 10px; }
+    .vf-bl { bottom: 14px; left: 14px; border-bottom: 3px solid; border-left: 3px solid; border-bottom-left-radius: 10px; }
+    .vf-br { bottom: 14px; right: 14px; border-bottom: 3px solid; border-right: 3px solid; border-bottom-right-radius: 10px; }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cute-pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      color: var(--pink);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.6rem, 6.5vw, 4.7rem);
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--pink), #fb7185, #d946ef);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 6px 0 14px;
+    }
+
+    .hero-sub {
+      max-width: 620px;
+      color: var(--muted);
+      font-size: 1.03rem;
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hero-polaroid {
+      position: relative;
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: 22px;
+      padding: 12px 12px 16px;
+      box-shadow: var(--shadow-soft);
+      transform: rotate(2deg);
+      transition: transform 0.3s ease;
+      cursor: pointer;
+    }
+
+    .hero-polaroid:hover {
+      transform: rotate(0deg) scale(1.02);
+    }
+
+    .polaroid-ribbon {
+      position: absolute;
+      top: -14px;
+      right: 16px;
+      font-size: 28px;
+      filter: drop-shadow(0 4px 6px rgba(236, 72, 153, 0.25));
+      animation: wiggle 2.6s ease-in-out infinite;
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(8deg); }
+    }
+
+    .polaroid-frame {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+
+    .polaroid-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+
+    .polaroid-caption {
+      margin-top: 10px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--pink);
+    }
+
+    .marquee {
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+      border-bottom: 1.5px solid var(--line);
+      background: var(--surface-2);
+      padding: 13px 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 32px;
+      align-items: center;
+      animation: marquee 28s linear infinite;
+    }
+
+    .marquee:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    .marquee-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+
+    .marquee-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--pink);
+      border: 1px solid var(--line);
+      font-size: 11.5px;
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    section {
+      padding: 50px 0;
+      border-bottom: 1.5px dashed var(--line);
+    }
+
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .sec-head h2 {
+      font-size: clamp(1.45rem, 3vw, 2.1rem);
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .motivation-panel {
+      position: relative;
+      border: 2px solid var(--line);
+      background:
+        radial-gradient(circle at 90% 15%, var(--glow-pink), transparent 45%),
+        radial-gradient(circle at 10% 85%, var(--glow-rose), transparent 50%),
+        var(--surface);
+      border-radius: 24px;
+      padding: 28px;
+      display: grid;
+      gap: 14px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .mot-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mot-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--pink);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .motivation-quote {
+      font-size: clamp(1.25rem, 2.6vw, 1.7rem);
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    .motivation-desc {
+      font-size: 14.5px;
+      color: var(--muted);
+      font-weight: 600;
+      max-width: 780px;
+    }
+
+    .meter-box {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .meter-bar-wrap {
+      flex: 1;
+      min-width: 180px;
+      height: 12px;
+      background: var(--surface);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+
+    .meter-bar-fill {
+      height: 100%;
+      width: 99%;
+      background: linear-gradient(90deg, #f472b6, #ec4899, #fb7185);
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .motivation-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .ref-card {
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      padding: 22px;
+      border-radius: 22px;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .ref-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--pink);
+    }
+
+    .ref-emoji {
+      font-size: 28px;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+
+    .ref-title {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--pink);
+      margin-bottom: 6px;
+    }
+
+    .ref-body {
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    /* KABEL LUCU KHUSUS BAGIAN VIDEO */
+    .cute-cable-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 18px;
+      user-select: none;
+    }
+
+    .cable-plug-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      color: var(--pink);
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: -4px;
+      z-index: 2;
+    }
+
+    .cable-svg {
+      width: 100%;
+      max-width: 720px;
+      height: 54px;
+      overflow: visible;
+    }
+
+    .cable-cord-bg {
+      fill: none;
+      stroke: var(--surface-2);
+      stroke-width: 7;
+      stroke-linecap: round;
+    }
+
+    .cable-cord-line {
+      fill: none;
+      stroke: url(#cableGrad);
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-dasharray: 10 8;
+      animation: cablePulse 1.4s linear infinite;
+    }
+
+    @keyframes cablePulse {
+      to {
+        stroke-dashoffset: -36;
+      }
+    }
+
+    .video-spotlight-card {
+      border: 2px solid var(--line);
+      background: var(--surface);
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      grid-template-columns: minmax(250px, 340px) 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    @media (max-width: 760px) {
+      .video-spotlight-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .video-screen-box {
+      position: relative;
+      aspect-ratio: 9 / 16;
+      max-height: 460px;
+      margin: 0 auto;
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid var(--line);
+      background: #1c0b14;
+    }
+
+    .video-screen-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #180912;
+      display: block;
+    }
+
+    .video-status-bar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .video-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(255, 245, 248, 0.92);
+      color: #be185d;
+      border: 1px solid rgba(236, 72, 153, 0.3);
+    }
+
+    .video-controls-panel h3 {
+      font-size: 1.35rem;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .video-controls-panel p {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .video-tip-box {
+      background: var(--surface-2);
+      border: 1px dashed var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--pink);
+      color: var(--pink);
+    }
+
+    .filter-btn.active {
+      background: linear-gradient(135deg, #ff69b4, #ec4899);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.28);
+    }
+
+    .clips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 18px;
+    }
+
+    .clip-card {
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .clip-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--pink);
+    }
+
+    .clip-poster {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(circle at 82% 20%, rgba(244, 114, 182, 0.22), transparent 50%),
+        linear-gradient(160deg, var(--surface-2), var(--surface));
+      border-bottom: 1.5px solid var(--line);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .clip-poster img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      transition: transform 0.45s ease;
+    }
+
+    .clip-card:hover .clip-poster img {
+      transform: scale(1.03);
+    }
+
+    .poster-tag {
+      position: relative;
+      z-index: 2;
+      width: fit-content;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 245, 248, 0.88);
+      color: #be185d;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(236, 72, 153, 0.28);
+    }
+
+    .clip-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+    }
+
+    .clip-cat {
+      font-size: 11px;
+      color: var(--pink);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .clip-title {
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .clip-desc {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .clip-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--muted);
+      border-top: 1px dashed var(--line);
+      padding-top: 10px;
+    }
+
+    .mini-btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: var(--surface-2);
+      color: var(--pink);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mini-btn:hover {
+      background: var(--pink);
+      color: #ffffff;
+      border-color: var(--pink);
+    }
+
+    /* BAGIAN BAWAH DIPERBAIKI: PROPORSIONAL & TIDAK TERLALU ZOOM */
+    .compare-stage {
+      --split: 50%;
+      position: relative;
+      aspect-ratio: 4 / 5;
+      max-width: 440px;
+      max-height: 540px;
+      margin: 0 auto;
+      width: 100%;
+      border: 2px solid var(--line);
+      border-radius: 24px;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+      cursor: ew-resize;
+      background: var(--surface-2);
+      color: #ffffff;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .compare-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      pointer-events: none;
+    }
+
+    .compare-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 20%;
+      pointer-events: none;
+    }
+
+    .layer-final {
+      z-index: 1;
+    }
+
+    .layer-final .compare-media {
+      filter: contrast(1.06) saturate(1.25) brightness(1.05) hue-rotate(-5deg);
+    }
+
+    .layer-final::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 75% 22%, rgba(255, 105, 180, 0.22), transparent 55%),
+        linear-gradient(180deg, rgba(236, 72, 153, 0.08) 0%, rgba(255, 182, 193, 0.04) 55%, rgba(58, 18, 36, 0.62) 100%);
+      pointer-events: none;
+    }
+
+    .layer-raw {
+      z-index: 2;
+      clip-path: inset(0 calc(100% - var(--split)) 0 0);
+    }
+
+    .layer-raw .compare-media {
+      filter: contrast(0.9) saturate(0.65) brightness(1.01);
+    }
+
+    .layer-raw::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(30, 22, 26, 0.16) 0%, transparent 55%, rgba(30, 22, 26, 0.52) 100%);
+      pointer-events: none;
+    }
+
+    .layer-badge {
+      position: relative;
+      z-index: 3;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+
+    .layer-raw .layer-badge {
+      align-self: flex-start;
+      background: rgba(30, 22, 26, 0.75);
+      color: #f3e8ee;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .layer-final .layer-badge {
+      align-self: flex-end;
+      background: rgba(255, 240, 246, 0.92);
+      color: #db2777;
+      border: 1px solid rgba(236, 72, 153, 0.5);
+    }
+
+    .compare-caption {
+      position: relative;
+      z-index: 3;
+      max-width: 190px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(36, 14, 26, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 182, 217, 0.28);
+    }
+
+    .compare-caption h3 {
+      font-size: 0.95rem;
+      margin-bottom: 2px;
+      color: #ffe4f0;
+    }
+
+    .compare-caption p {
+      font-size: 11px;
+      line-height: 1.35;
+      color: rgba(255, 238, 245, 0.92);
+    }
+
+    .layer-raw .compare-caption { align-self: flex-start; }
+    .layer-final .compare-caption { align-self: flex-end; text-align: right; }
+
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--split);
+      transform: translateX(-50%);
+      width: 3px;
+      background: #ffffff;
+      box-shadow: 0 0 12px rgba(236, 72, 153, 0.8);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .compare-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff69b4, #ec4899);
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: 0 4px 16px rgba(236, 72, 153, 0.55);
+    }
+
+    .compare-toolbar {
+      max-width: 680px;
+      margin: 16px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(41, 17, 30, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 640px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 2px solid var(--line);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-media-wrap {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      max-height: 62vh;
+      background: var(--surface-2);
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-media-wrap video,
+    .modal-media-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+
+    .modal-media-wrap.show-video video { display: block; }
+    .modal-media-wrap.show-img img { display: block; }
+
+    .badge-cute {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      color: var(--pink);
+      background: var(--surface-2);
+    }
+
+    .timeline-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: var(--dock-bg);
+      backdrop-filter: blur(14px);
+      border-top: 1.5px solid var(--line);
+      padding: 11px 20px;
+    }
+
+    .timeline-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .track-wrap {
+      position: relative;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .track-line {
+      width: 100%;
+      height: 6px;
+      background: var(--track-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .track-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f472b6, #ec4899);
+      border-radius: 999px;
+    }
+
+    .marker {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 12px;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <input type="file" id="localVideoInput" accept="video/*" style="display: none;" />
+
+  <div class="floating-ornaments" id="floatingOrnaments" aria-hidden="true"></div>
+
+  <header class="topbar mono">
+    <div class="rec-group">
+      <span class="rec-badge"><span class="rec-dot"></span>LOVE REC</span>
+      <span id="tcTop">00:00:00:00</span>
+      <span style="color: var(--pink);">🎀 KURA-LITE</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#gombalan">[CELETUK SMP]</a>
+      <a href="#specs">[SPEK GEMOY]</a>
+      <a href="#video-section">[KABEL VIDEO]</a>
+      <a href="#archive">[GALERI KURA]</a>
+      <a href="#grading">[RAW → PINK GLOW]</a>
+    </nav>
+    <div class="header-actions">
+      <button type="button" id="musicToggle" class="chip-btn mono is-playing" aria-pressed="true">
+        🎵 MUSIK ROMANTIS: ON
+      </button>
+      <button type="button" id="themeToggle" class="chip-btn mono" aria-pressed="false">
+        🌸 BERRY DARK
+      </button>
+      <button type="button" id="loveBurstBtn" class="btn-pill">
+        💕 Kirim Hati
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="viewfinder-box">
+        <span class="vf-corner vf-tl"></span>
+        <span class="vf-corner vf-tr"></span>
+        <span class="vf-corner vf-bl"></span>
+        <span class="vf-corner vf-br"></span>
+
+        <div class="hero-grid">
+          <div>
+            <div class="cute-pill-tag mono">✨ KURA VERSI LITE APK · BOCIL SMP IMUT EDITION</div>
+            <h1 class="serif-romantic">Kura-Lite</h1>
+            <p class="hero-sub">
+              Aplikasi saku paling ringan sejagat raya—ukuran filenya cuma <strong>Lite APK</strong>, tapi tingkah bocil SMP pakai kacamata bulatnya bikin PR matematika langsung kelihatan lebih ramah dari wali kelas! 🍓🎀
+            </p>
+            <div class="hero-actions">
+              <a href="#video-section" class="btn-pill">🎬 Jalur Kabel Video</a>
+              <button type="button" id="heroKissBtn" class="btn-soft">😂 Celetuk Bocil SMP</button>
+            </div>
+          </div>
+
+          <div class="hero-polaroid" id="heroPolaroid" title="Klik buat ganti foto utama!">
+            <span class="polaroid-ribbon">🎀</span>
+            <div class="polaroid-frame">
+              <img id="heroPreviewImg" src="FB_IMG_1795961382169.jpg" alt="Kura-Lite Bocil SMP Imut" />
+            </div>
+            <div class="polaroid-caption mono">✨ KURA-LITE v1.0 · GEMOY MAX ✨</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="marquee" aria-label="Celetuk kocak bocil SMP Kura-Lite">
+    <div class="marquee-track">
+      <div class="marquee-item">
+        <span class="marquee-badge">🎀 KURA LITE APK</span>
+        <span>Ukuran 2 MB, tapi sekali senyum bikin kuota belajar habis buat senyum-senyum!</span>
+      </div>
+      <div class="marquee-item">
+        <span class="marquee-badge">👓 BOCIL SMP</span>
+        <span>Kacamata bulat dipakai biar kelihatan pinter, padahal ulangan harian masih ngelirik catatan!</span>
+      </div>
+      <div class="marquee-item">
+        <span class="marquee-badge">🔔 BEL ISTIRAHAT</span>
+        <span>Baru masuk jam pertama udah nanya ke kantin: "Cilok udah mateng belum?"</span>
+      </div>
+      <div class="marquee-item">
+        <span class="marquee-badge">📚 PR NUMPUK</span>
+        <span>Bilangnya mau ngerjain PR jam 7 malam, jam 7.05 udah rebahan sambil scroll!</span>
+      </div>
+      <div class="marquee-item">
+        <span class="marquee-badge">🎀 KURA LITE APK</span>
+        <span>Ukuran 2 MB, tapi sekali senyum bikin kuota belajar habis buat senyum-senyum!</span>
+      </div>
+      <div class="marquee-item">
+        <span class="marquee-badge">👓 BOCIL SMP</span>
+        <span>Kacamata bulat dipakai biar kelihatan pinter, padahal ulangan harian masih ngelirik catatan!</span>
+      </div>
+      <div class="marquee-item">
+        <span class="marquee-badge">🔔 BEL ISTIRAHAT</span>
+        <span>Baru masuk jam pertama udah nanya ke kantin: "Cilok udah mateng belum?"</span>
+      </div>
+      <div class="marquee-item">
+        <span class="marquee-badge">📚 PR NUMPUK</span>
+        <span>Bilangnya mau ngerjain PR jam 7 malam, jam 7.05 udah rebahan sambil scroll!</span>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <section id="gombalan">
+      <div class="sec-head">
+        <h2>😂 Celetuk Kocak Bocil SMP · Kura-Lite</h2>
+        <span class="mono" style="font-size: 12px; color: var(--pink);">KLIK TOMBOL BUAT CELETUK BARU</span>
+      </div>
+
+      <div class="motivation-panel">
+        <div class="mot-badge-row">
+          <span class="mot-tag mono" id="motTag">🎒 MODE: BOCIL SMP JAM ISTIRAHAT</span>
+          <span class="mot-tag mono" id="motVersion">BUILD: KURA-LITE-SMP-2026</span>
+        </div>
+
+        <h3 class="motivation-quote serif-romantic" id="motQuote">
+          "Pakai kacamata bulat biar kelihatan anak olimpiade, aslinya kalau ditanya rumus pythagoras auto lupa nama bapaknya!"
+        </h3>
+
+        <p class="motivation-desc" id="motDesc">
+          Versi Lite APK paling sakti: nggak bikin HP panas, tapi bikin niat ngerjain tugas kelompok langsung pindah haluan ke tukang es teh manis!
+        </p>
+
+        <div class="meter-box">
+          <span class="mono" style="font-size: 12px; font-weight: 700; color: var(--pink);" id="meterLabel">
+            😂 LEVEL KOCAK BOCIL: 99.9% (KANTIN FULL!)
+          </span>
+          <div class="meter-bar-wrap">
+            <div class="meter-bar-fill" id="meterFill" style="width: 99%;"></div>
+          </div>
+          <button type="button" class="mini-btn mono" id="boostCuteBtn">+ Tambah Kocak 🤪</button>
+        </div>
+
+        <div class="motivation-foot mono">
+          <span id="motSource">STATUS: BIKIN NGAKAK · BEBAS CERAMAH</span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="mini-btn mono" id="nextMotBtn">Celetuk Lain ↻</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="specs">
+      <div class="sec-head">
+        <h2>🎀 Spesifikasi Resmi Kura-Lite</h2>
+        <span class="mono" style="font-size: 12px; color: var(--pink);">FITUR UNGGULAN VERSI LITE</span>
+      </div>
+
+      <div class="ref-grid">
+        <article class="ref-card">
+          <span class="ref-emoji">📱</span>
+          <div class="ref-title">Kura Versi Lite APK</div>
+          <p class="ref-body">Kecil ukurannya, enteng di memori, dan anti-ngadat—cocok buat HP kentang yang isinya penuh foto tugas nggak kelar-kelar.</p>
+        </article>
+        <article class="ref-card">
+          <span class="ref-emoji">👓</span>
+          <div class="ref-title">Bocil SMP Kacamata Bulat</div>
+          <p class="ref-body">Visual kacamata bulat plus poni gemes bikin aura bocil SMP-nya makin kentel—kayak anak rajin padahal lagi nyari sinyal Wi-Fi.</p>
+        </article>
+        <article class="ref-card">
+          <span class="ref-emoji">🎧</span>
+          <div class="ref-title">Mode Headset Anti-Dengerin</div>
+          <p class="ref-body">Pas dipanggil "Tolong hapus papan tulis!", mendadak mode headset aktif dan telinga pura-pura kena gangguan jaringan.</p>
+        </article>
+        <article class="ref-card">
+          <span class="ref-emoji">✌️</span>
+          <div class="ref-title">Pose Peace &amp; Rawr Kantin</div>
+          <p class="ref-body">Mau gaya peace dua jari atau cakar kucing pas antre bakso—ekspresinya selalu siap difoto walau rambut belum sisiran.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- BAGIAN VIDEO DIPISAHKAN + KABEL LUCU -->
+    <section id="video-section">
+      <div class="sec-head">
+        <h2>🎬 Jalur Khusus Video · Kura-Lite</h2>
+        <span class="mono" style="font-size: 12px; color: var(--pink);">TERPISAH DARI FOTO + KABEL GEMOY</span>
+      </div>
+
+      <div class="cute-cable-wrap" aria-hidden="true">
+        <div class="cable-plug-badge mono">🔌 KABEL GEMOY → video_1.mp4</div>
+        <svg class="cable-svg" viewBox="0 0 720 54" fill="none">
+          <defs>
+            <linearGradient id="cableGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#f472b6" />
+              <stop offset="50%" stop-color="#ec4899" />
+              <stop offset="100%" stop-color="#fb7185" />
+            </linearGradient>
+          </defs>
+          <path class="cable-cord-bg" d="M 360 4 C 360 28, 120 14, 120 46" />
+          <path class="cable-cord-line" d="M 360 4 C 360 28, 120 14, 120 46" />
+          <path class="cable-cord-bg" d="M 360 4 C 360 32, 360 20, 360 48" />
+          <path class="cable-cord-line" d="M 360 4 C 360 32, 360 20, 360 48" />
+          <path class="cable-cord-bg" d="M 360 4 C 360 28, 600 14, 600 46" />
+          <path class="cable-cord-line" d="M 360 4 C 360 28, 600 14, 600 46" />
+          <circle cx="120" cy="47" r="6" fill="#ec4899" />
+          <circle cx="360" cy="48" r="6" fill="#f472b6" />
+          <circle cx="600" cy="47" r="6" fill="#fb7185" />
+        </svg>
+      </div>
+
+      <div class="video-spotlight-card">
+        <div class="video-screen-box">
+          <video id="soloVideoPlayer" poster="FB_IMG_1795961382169.jpg" muted loop playsinline autoplay preload="auto"></video>
+          <div class="video-status-bar">
+            <span class="video-pill mono" id="videoStatusPill">▶ AUTOPLAY: video_1.mp4</span>
+            <span class="video-pill mono">LOOP</span>
+          </div>
+        </div>
+
+        <div class="video-controls-panel">
+          <div class="cute-pill-tag mono">🔌 PORT VIDEO TERPISAH · KURA-LITE</div>
+          <h3 class="serif-romantic">Video Gemoy: Nyanyi &amp; Senyum Malu</h3>
+          <p>
+            Bagian video sudah dipisahkan dari kartu foto biar lebih jelas dan nggak bentrok. Secara standar halaman akan langsung memutar <code>video_1.mp4</code> (lalu mencoba nama alternatif jika tidak ditemukan).
+          </p>
+
+          <div class="video-tip-box mono" id="videoDebugInfo">
+            STATUS: Menyiapkan jalur video_1.mp4...
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <button type="button" class="btn-pill" id="forcePlayVideoBtn">▶ Putar Ulang / Unmute</button>
+            <button type="button" class="btn-soft" id="pickVideoFileBtn">📂 Pilih File Video Lokal</button>
+            <button type="button" class="mini-btn mono" id="openVideoModalBtn">🔍 Mode Layar Besar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="archive">
+      <div class="sec-head">
+        <h2>📸 Galeri Foto Imut · Kura-Lite</h2>
+        <span class="mono" style="font-size: 12px; color: var(--pink);">8 KOLEKSI FOTO BOCIL SMP</span>
+      </div>
+
+      <div class="filters mono" id="filterBar">
+        <button class="filter-btn active" data-cat="All">🌸 Semua Foto (8)</button>
+        <button class="filter-btn" data-cat="Bocil Kacamata">👓 Bocil Kacamata</button>
+        <button class="filter-btn" data-cat="Kolase Imut">🎀 Kolase Imut</button>
+      </div>
+
+      <div class="clips-grid" id="clipsGrid"></div>
+    </section>
+
+    <section id="grading">
+      <div class="sec-head">
+        <h2>✨ Editor's Cut · Raw → Sweet Pink Glow</h2>
+        <span class="mono" style="font-size: 12px; color: var(--pink);">PROPORSIONAL &amp; PAS · GESER UNTUK LIHAT BLUSH</span>
+      </div>
+
+      <div
+        class="compare-stage"
+        id="compareStage"
+        tabindex="0"
+        role="slider"
+        aria-label="Perbandingan tampilan Raw dan Sweet Pink Glow"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="50"
+      >
+        <div class="compare-layer layer-final">
+          <img class="compare-media" id="compareImgFinal" src="FB_IMG_1795961382169.jpg" alt="Final Pink Glow" />
+          <span class="layer-badge mono">💖 PINK GLOW</span>
+          <div class="compare-caption">
+            <h3>Mode Blush Manis</h3>
+            <p>Warna pink lembut, wajah tetap utuh nggak terpotong aneh.</p>
+          </div>
+        </div>
+
+        <div class="compare-layer layer-raw">
+          <img class="compare-media" id="compareImgRaw" src="FB_IMG_1795961382169.jpg" alt="Raw Original" />
+          <span class="layer-badge mono">📷 RAW</span>
+          <div class="compare-caption">
+            <h3>Asli Natural</h3>
+            <p>Polos apa adanya tetep kelihatan imut.</p>
+          </div>
+        </div>
+
+        <div class="compare-divider">
+          <div class="compare-handle" aria-hidden="true">💕</div>
+        </div>
+      </div>
+
+      <div class="compare-toolbar mono">
+        <span id="splitReadout">SPLIT: 50% RAW / 50% PINK GLOW</span>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+          <select id="compareMediaSelect" class="mini-btn mono" aria-label="Pilih foto untuk slider">
+            <option value="FB_IMG_1795961382169.jpg" selected>Headset &amp; Kacamata (1382169)</option>
+            <option value="FB_IMG_1795961388644.jpg">Poni Gemes &amp; Baju Putih (1388644)</option>
+            <option value="FB_IMG_1795961383976.jpg">Close-Up Kura-Lite (1383976)</option>
+            <option value="Screenshot_2026-11-29-21-09-00-842_com.facebook.katana-edit.jpg">Miring Kepala Imut (Screenshot)</option>
+            <option value="FB_IMG_1795961392742.jpg">Kolase Topi Hitam (1392742)</option>
+            <option value="FB_IMG_1795961310659.jpg">4 Ekspresi Bocil SMP (1310659)</option>
+            <option value="FB_IMG_1795961390604.jpg">Pose Peace V-Sign (1390604)</option>
+            <option value="FB_IMG_1795961386374.jpg">Mode Kaget Lucu (1386374)</option>
+          </select>
+          <button type="button" class="filter-btn" data-preset="25">25%</button>
+          <button type="button" class="filter-btn active" data-preset="50">50%</button>
+          <button type="button" class="filter-btn" data-preset="75">75%</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="clipModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div class="mono" id="modalFile" style="font-size: 11px; color: var(--pink); font-weight: 700;"></div>
+          <h3 id="modalTitle" class="serif-romantic" style="font-size: 20px;"></h3>
+        </div>
+        <button type="button" class="mini-btn mono" id="closeModal">✕ TUTUP</button>
+      </div>
+      <div class="modal-media-wrap" id="modalMediaWrap">
+        <video id="modalVideo" poster="FB_IMG_1795961382169.jpg" controls loop playsinline preload="auto"></video>
+        <img id="modalImg" src="" alt="Preview Kura-Lite" />
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <p id="modalSummary" style="font-size: 13.5px; color: var(--muted); font-weight: 600; flex: 1;"></p>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <button type="button" id="modalPickVideoBtn" class="mini-btn mono" style="display: none;">📂 Muat File Video</button>
+          <span class="badge-cute mono">🎀 KURA-LITE VERIFIED CUTE</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="timeline-dock mono">
+    <div class="timeline-inner">
+      <span id="tcBottom" style="color: var(--pink);">00:00:00:00</span>
+      <div class="track-wrap" id="scrubTrack" title="Klik untuk lompat ke bagian halaman">
+        <div class="track-line">
+          <div class="track-fill" id="scrubFill"></div>
+        </div>
+        <span class="marker" style="left: 22%;">😂</span>
+        <span class="marker" style="left: 52%;">🔌</span>
+        <span class="marker" style="left: 85%;">🎀</span>
+      </div>
+      <span id="scrollPct" style="color: var(--pink);">0%</span>
+    </div>
+  </footer>
+
+  <script>
+    let customVideoObjectUrl = null;
+    const VIDEO_CANDIDATES = [
+      "video_1.mp4",
+      "./video_1.mp4",
+      "VID_rwwq_mup_20261129_211234_4dc.mp4",
+      "./VID_rwwq_mup_20261129_211234_4dc.mp4"
+    ];
+
+    const PHOTO_ITEMS = [
+      {
+        file: "FB_IMG_1795961382169.jpg",
+        title: "Bocil SMP Headset Putih",
+        cat: "Bocil Kacamata",
+        tag: "👓 ICONIC LOOK",
+        summary: "Kacamata bulat + headset putih—kelihatan kayak lagi dengerin musik, padahal lagi mikir besok ada ulangan apa."
+      },
+      {
+        file: "FB_IMG_1795961388644.jpg",
+        title: "Poni Gemes & Baju Putih Kancing",
+        cat: "Bocil Kacamata",
+        tag: "🌸 SOFT GIRL",
+        summary: "Gaya kalem berponi tipis, ekspresinya adem tapi bikin teman sebangku gagal fokus pas jam pelajaran."
+      },
+      {
+        file: "FB_IMG_1795961383976.jpg",
+        title: "Close-Up Kura-Lite v1.0",
+        cat: "Bocil Kacamata",
+        tag: "🍓 VERSI LITE",
+        summary: "Versi Lite APK paling hemat kuota: sekali nongol di layar langsung bikin lupa buka buku catatan."
+      },
+      {
+        file: "Screenshot_2026-11-29-21-09-00-842_com.facebook.katana-edit.jpg",
+        title: "Miring Kepala Mode Heran",
+        cat: "Bocil Kacamata",
+        tag: "🤔 MUKA HERAN",
+        summary: "Ekspresi miring kepala pas denger temen bilang 'PR-nya gampang kok, cuma 20 nomor doang'."
+      },
+      {
+        file: "FB_IMG_1795961392742.jpg",
+        title: "Kolase Topi Hitam & Jari Gemes",
+        cat: "Kolase Imut",
+        tag: "🎩 TOPI GEMOY",
+        summary: "Pakai topi hitam sambil nempelin jari di pipi—gaya andalan bocil SMP yang ngerasa paling kece se-angkatan."
+      },
+      {
+        file: "FB_IMG_1795961310659.jpg",
+        title: "4 Ekspresi Bocil SMP (Rawr & Peace)",
+        cat: "Kolase Imut",
+        tag: "🐾 4-GRID KOCAK",
+        summary: "Dari melirik manja, cemberut nahan lapar, cakar kucing rawr, sampai peace dua jari pas bel istirahat bunyi!"
+      },
+      {
+        file: "FB_IMG_1795961390604.jpg",
+        title: "Pose Peace V-Sign Dekat Kamera",
+        cat: "Kolase Imut",
+        tag: "✌️ PEACE DULU",
+        summary: "Dua jari ngacung di depan kamera, tanda siap pulang sekolah walau jam pelajaran masih sisa dua jam."
+      },
+      {
+        file: "FB_IMG_1795961386374.jpg",
+        title: "Mode Kaget Lucu (Mindblown)",
+        cat: "Kolase Imut",
+        tag: "🤯 KAGET LUCU",
+        summary: "Reaksi spontan pas inget ternyata hari ini jadwal piket kelas dan sapunya lagi hilang."
+      }
+    ];
+
+    const soloVideoPlayer = document.getElementById("soloVideoPlayer");
+    const videoStatusPill = document.getElementById("videoStatusPill");
+    const videoDebugInfo = document.getElementById("videoDebugInfo");
+    const forcePlayVideoBtn = document.getElementById("forcePlayVideoBtn");
+    const pickVideoFileBtn = document.getElementById("pickVideoFileBtn");
+    const openVideoModalBtn = document.getElementById("openVideoModalBtn");
+    const localVideoInput = document.getElementById("localVideoInput");
+
+    function bindVideoSource(videoEl, preferredSrc = "video_1.mp4", unmute = false, reportToPanel = false) {
+      const candidates = customVideoObjectUrl
+        ? [customVideoObjectUrl]
+        : [preferredSrc, ...VIDEO_CANDIDATES.filter((c) => c !== preferredSrc)];
+
+      let index = 0;
+      videoEl.muted = unmute ? false : true;
+      videoEl.playsInline = true;
+      videoEl.autoplay = true;
+      videoEl.loop = true;
+
+      function attemptLoad() {
+        if (index >= candidates.length) {
+          if (reportToPanel) {
+            videoStatusPill.textContent = "⚠ CEK FILE video_1.mp4";
+            videoDebugInfo.textContent = "STATUS: File video_1.mp4 belum terbaca otomatis (cek nama/folder atau klik 'Pilih File Video Lokal').";
+          }
+          return;
+        }
+        const targetSrc = candidates[index++];
+        if (reportToPanel) {
+          videoDebugInfo.textContent = `STATUS: Mencoba memuat "${targetSrc}"...`;
+        }
+        videoEl.src = targetSrc;
+        videoEl.load();
+
+        const playPromise = videoEl.play();
+        if (playPromise && typeof playPromise.then === "function") {
+          playPromise.then(() => {
+            if (reportToPanel) {
+              videoStatusPill.textContent = `▶ MUTER: ${customVideoObjectUrl ? "FILE LOKAL" : targetSrc}`;
+              videoDebugInfo.textContent = `STATUS: Berhasil memutar otomatis dari "${customVideoObjectUrl ? "File Pilihan Lokal" : targetSrc}".`;
+            }
+          }).catch(() => {
+            videoEl.muted = true;
+            videoEl.play().then(() => {
+              if (reportToPanel) {
+                videoStatusPill.textContent = `▶ AUTOPLAY (MUTE): ${customVideoObjectUrl ? "FILE LOKAL" : targetSrc}`;
+                videoDebugInfo.textContent = `STATUS: Video jalan otomatis (mode mute agar lolos blokir autoplay browser). Klik 'Putar Ulang / Unmute' buat nyalain suara.`;
+              }
+            }).catch(() => {
+              attemptLoad();
+            });
+          });
+        }
+      }
+
+      videoEl.onerror = () => {
+        attemptLoad();
+      };
+
+      attemptLoad();
+    }
+
+    bindVideoSource(soloVideoPlayer, "video_1.mp4", false, true);
+
+    window.addEventListener("pointerdown", () => {
+      if (soloVideoPlayer && soloVideoPlayer.paused && soloVideoPlayer.src) {
+        soloVideoPlayer.play().catch(() => {});
+      }
+    }, { once: true });
+
+    forcePlayVideoBtn.addEventListener("click", (e) => {
+      soloVideoPlayer.muted = false;
+      const p = soloVideoPlayer.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          soloVideoPlayer.muted = true;
+          soloVideoPlayer.play().catch(() => {});
+        });
+      }
+      videoStatusPill.textContent = "🔊 DIPUTAR";
+      spawnHeartBurst(e.clientX, e.clientY, 10);
+    });
+
+    pickVideoFileBtn.addEventListener("click", () => localVideoInput.click());
+
+    localVideoInput.addEventListener("change", () => {
+      const file = localVideoInput.files && localVideoInput.files[0];
+      if (!file) return;
+      if (customVideoObjectUrl) URL.revokeObjectURL(customVideoObjectUrl);
+      customVideoObjectUrl = URL.createObjectURL(file);
+      bindVideoSource(soloVideoPlayer, customVideoObjectUrl, false, true);
+      if (modal.classList.contains("open") && modalMediaWrap.classList.contains("show-video")) {
+        bindVideoSource(modalVideo, customVideoObjectUrl, false, false);
+      }
+    });
+
+    const clipsGrid = document.getElementById("clipsGrid");
+    const filterBar = document.getElementById("filterBar");
+
+    function renderGallery(cat) {
+      const list = cat === "All" ? PHOTO_ITEMS : PHOTO_ITEMS.filter((item) => item.cat === cat);
+      clipsGrid.innerHTML = list.map((item, idx) => `
+        <article class="clip-card">
+          <div class="clip-poster" data-open-photo="${item.file}">
+            <img src="${item.file}" alt="${item.title}" loading="lazy" />
+            <div class="poster-tag mono">${item.tag} #${String(idx + 1).padStart(2, "0")}</div>
+            <div class="poster-tag mono" style="font-size: 10px; align-self: flex-end;">🎀 KURA-LITE</div>
+          </div>
+          <div class="clip-body">
+            <div>
+              <div class="clip-cat mono">✨ ${item.cat.toUpperCase()}</div>
+              <div class="clip-title">${item.title}</div>
+              <p class="clip-desc">${item.summary}</p>
+            </div>
+            <div class="clip-foot mono">
+              <span>FOTO · BOCIL SMP</span>
+              <button type="button" class="mini-btn" data-open-photo="${item.file}">🔍 Lihat Foto</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    filterBar.addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      filterBar.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderGallery(btn.dataset.cat);
+    });
+
+    renderGallery("All");
+
+    const heroPreviewImg = document.getElementById("heroPreviewImg");
+    const heroPolaroid = document.getElementById("heroPolaroid");
+    let heroImgIndex = 0;
+
+    heroPolaroid.addEventListener("click", (e) => {
+      heroImgIndex = (heroImgIndex + 1) % PHOTO_ITEMS.length;
+      heroPreviewImg.src = PHOTO_ITEMS[heroImgIndex].file;
+      spawnHeartBurst(e.clientX, e.clientY, 8);
+    });
+
+    const SMP_FUNNY_QUOTES = [
+      {
+        tag: "🎒 MODE: BOCIL SMP JAM ISTIRAHAT",
+        version: "BUILD: KURA-LITE-SMP-01",
+        quote: '"Pakai kacamata bulat biar kelihatan anak olimpiade, aslinya kalau ditanya rumus pythagoras auto lupa nama bapaknya!"',
+        desc: "Versi Lite APK paling sakti: nggak bikin HP panas, tapi bikin niat ngerjain tugas kelompok langsung pindah haluan ke tukang es teh manis!",
+        source: "STATUS: BIKIN NGAKAK · KANTIN READY"
+      },
+      {
+        tag: "📱 INFO SISTEM: KURA VERSI LITE APK",
+        version: "SIZE: 1.9 MB · RAM: HEMAT PARAH",
+        quote: '"Kura versi Lite APK: filenya kecil, nggak bikin lemot, beda sama PR bahasa Indonesia yang baru dibuka udah bikin ngantuk berat."',
+        desc: "Cocok banget buat bocil SMP yang penyimpanannya penuh sama screenshot jadwal pelajaran yang tetep aja dilupain.",
+        source: "DIAGNOSTIK: TUGAS BELUM KELAR TAPI SUDAH NGAMUK"
+      },
+      {
+        tag: "👓 PERINGATAN: KACAMATA PENYAMARAN",
+        version: "LEVEL: PURA-PURA FOKUS",
+        quote: '"Katanya kacamata bulat nambah wibawa, buktinya pas guru nanya siapa yang belum bayar kas, auto ngelihatin langit-langit kelas!"',
+        desc: "Kombinasi headset putih sama poni gemes ini ampuh banget buat kelihatan sibuk padahal lagi ngitung sisa uang jajan.",
+        source: "REKOMENDASI: SIMPAN UANG KAS DI TEMPAT AMAN"
+      },
+      {
+        tag: "🔔 MODE: BEL PULANG BERBUNYI",
+        version: "SPEED: LARI KENCANG KE GERBANG",
+        quote: '"Pas jam pelajaran jalan pelan kayak siput, giliran bel pulang bunyi larinya udah kayak atlet lari gawang!"',
+        desc: "Tas selempang miring, kacamata agak melorot, dan senyum cengengesan—paket lengkap bocil SMP paling ceria.",
+        source: "CATATAN: HATI-HATI KESANDUNG TALI SEPATU"
+      },
+      {
+        tag: "🌭 MODE: ANTRE CILOK & ES TEH",
+        version: "FOCUS: 100% KE PANGGANGAN",
+        quote: '"Nggak usah ditanya lagi belajar apa hari ini, tanya aja saus kacangnya pedes nggak sama abangnya!"',
+        desc: "Kalau urusan antre jajan, bocil SMP paling sabar dan paling teliti—beda banget pas disuruh nyalin catatan papan tulis.",
+        source: "STATUS: SAUS KACANG TUMPah DI SERAGAM"
+      },
+      {
+        tag: "📝 MODE: ALASAN PR TERLAMBAT",
+        version: "CREATIVITY: TINGKAT DEWA",
+        quote: '"Alasan PR ketinggalan udah kayak sinetron: kucing nyulik buku, tinta pulpen mogok kerja, sampai jam dinding salah jalan!"',
+        desc: "Imajinasi bocil SMP kalau lagi kepepet emang nggak ada obatnya—kalah jauh sama skenario film action.",
+        source: "DIAGNOSTIK: ALASAN 9/10, KEJUJURAN 1/10"
+      }
+    ];
+
+    let quoteIdx = 0;
+    const motTag = document.getElementById("motTag");
+    const motVersion = document.getElementById("motVersion");
+    const motQuote = document.getElementById("motQuote");
+    const motDesc = document.getElementById("motDesc");
+    const motSource = document.getElementById("motSource");
+    const nextMotBtn = document.getElementById("nextMotBtn");
+
+    nextMotBtn.addEventListener("click", (e) => {
+      quoteIdx = (quoteIdx + 1) % SMP_FUNNY_QUOTES.length;
+      const item = SMP_FUNNY_QUOTES[quoteIdx];
+      motTag.textContent = item.tag;
+      motVersion.textContent = item.version;
+      motQuote.textContent = item.quote;
+      motDesc.textContent = item.desc;
+      motSource.textContent = item.source;
+      spawnHeartBurst(e.clientX, e.clientY, 10);
+    });
+
+    let cutePct = 99.9;
+    const meterLabel = document.getElementById("meterLabel");
+    const meterFill = document.getElementById("meterFill");
+    const boostCuteBtn = document.getElementById("boostCuteBtn");
+
+    boostCuteBtn.addEventListener("click", (e) => {
+      cutePct = +(cutePct + 12.5).toFixed(1);
+      meterFill.style.width = "100%";
+      meterLabel.textContent = `😂 LEVEL KOCAK BOCIL: ${cutePct}% (KELAS AUTO RAME!)`;
+      spawnHeartBurst(e.clientX, e.clientY, 14);
+    });
+
+    const ornamentsContainer = document.getElementById("floatingOrnaments");
+    const ORNAMENT_ICONS = ["🌸", "💖", "🎀", "✨", "🍓", "😂", "🎒"];
+
+    function createFloatingOrnament() {
+      const el = document.createElement("span");
+      el.className = "petal";
+      el.textContent = ORNAMENT_ICONS[Math.floor(Math.random() * ORNAMENT_ICONS.length)];
+      el.style.left = `${Math.random() * 100}vw`;
+      el.style.fontSize = `${14 + Math.random() * 14}px`;
+      const duration = 9 + Math.random() * 10;
+      el.style.animationDuration = `${duration}s`;
+      el.style.animationDelay = `${-Math.random() * duration}s`;
+      ornamentsContainer.appendChild(el);
+    }
+
+    for (let i = 0; i < 22; i++) {
+      createFloatingOrnament();
+    }
+
+    function spawnHeartBurst(x, y, count = 12) {
+      const icons = ["💖", "💕", "🎀", "✨", "🍓", "😂"];
+      const originX = x || window.innerWidth / 2;
+      const originY = y || window.innerHeight / 2;
+      for (let i = 0; i < count; i++) {
+        const h = document.createElement("span");
+        h.className = "burst-heart";
+        h.textContent = icons[Math.floor(Math.random() * icons.length)];
+        h.style.left = `${originX}px`;
+        h.style.top = `${originY}px`;
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const dist = 55 + Math.random() * 95;
+        h.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        h.style.setProperty("--dy", `${Math.sin(angle) * dist - 30}px`);
+        h.style.setProperty("--rot", `${(Math.random() - 0.5) * 90}deg`);
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 1150);
+      }
+    }
+
+    document.getElementById("loveBurstBtn").addEventListener("click", (e) => {
+      spawnHeartBurst(e.clientX, e.clientY, 16);
+    });
+
+    document.getElementById("heroKissBtn").addEventListener("click", (e) => {
+      spawnHeartBurst(e.clientX, e.clientY, 16);
+      nextMotBtn.click();
+    });
+
+    const modal = document.getElementById("clipModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalFile = document.getElementById("modalFile");
+    const modalSummary = document.getElementById("modalSummary");
+    const modalVideo = document.getElementById("modalVideo");
+    const modalImg = document.getElementById("modalImg");
+    const modalMediaWrap = document.getElementById("modalMediaWrap");
+    const modalPickVideoBtn = document.getElementById("modalPickVideoBtn");
+    const closeModalBtn = document.getElementById("closeModal");
+
+    modalPickVideoBtn.addEventListener("click", () => localVideoInput.click());
+
+    function openPhotoModal(fileName) {
+      const item = PHOTO_ITEMS.find((m) => m.file === fileName);
+      if (!item) return;
+      modalTitle.textContent = item.title;
+      modalFile.textContent = `${item.tag} · ${item.file}`;
+      modalSummary.textContent = item.summary;
+
+      modalMediaWrap.classList.remove("show-video", "show-img");
+      modalVideo.pause();
+      modalVideo.removeAttribute("src");
+      modalPickVideoBtn.style.display = "none";
+
+      modalImg.src = item.file;
+      modalMediaWrap.classList.add("show-img");
+      modal.classList.add("open");
+    }
+
+    openVideoModalBtn.addEventListener("click", () => {
+      modalTitle.textContent = "Video Gemoy: Nyanyi & Senyum Malu";
+      modalFile.textContent = "🎬 KABEL VIDEO · video_1.mp4";
+      modalSummary.textContent = "Putaran layar besar dari jalur kabel khusus video Kura-Lite.";
+      modalMediaWrap.classList.remove("show-video", "show-img");
+      modalMediaWrap.classList.add("show-video");
+      modalPickVideoBtn.style.display = "inline-flex";
+      bindVideoSource(modalVideo, customVideoObjectUrl || "video_1.mp4", false, false);
+      modal.classList.add("open");
+    });
+
+    function closeModal() {
+      modal.classList.remove("open");
+      modalVideo.pause();
+      modalVideo.removeAttribute("src");
+    }
+
+    clipsGrid.addEventListener("click", (e) => {
+      const trigger = e.target.closest("[data-open-photo]");
+      if (trigger) {
+        spawnHeartBurst(e.clientX, e.clientY, 8);
+        openPhotoModal(trigger.dataset.openPhoto);
+      }
+    });
+
+    closeModalBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) closeModal();
+    });
+
+    const compareStage = document.getElementById("compareStage");
+    const splitReadout = document.getElementById("splitReadout");
+    const presetButtons = document.querySelectorAll("[data-preset]");
+    const compareImgRaw = document.getElementById("compareImgRaw");
+    const compareImgFinal = document.getElementById("compareImgFinal");
+    const compareMediaSelect = document.getElementById("compareMediaSelect");
+    let dragging = false;
+
+    compareMediaSelect.addEventListener("change", () => {
+      const val = compareMediaSelect.value;
+      compareImgRaw.src = val;
+      compareImgFinal.src = val;
+    });
+
+    function setSplit(percent) {
+      const clamped = Math.min(Math.max(Math.round(percent), 0), 100);
+      compareStage.style.setProperty("--split", `${clamped}%`);
+      compareStage.setAttribute("aria-valuenow", String(clamped));
+      splitReadout.textContent = `SPLIT: ${clamped}% RAW / ${100 - clamped}% PINK GLOW`;
+      presetButtons.forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.preset) === clamped);
+      });
+    }
+
+    function updateSplitFromX(clientX) {
+      const rect = compareStage.getBoundingClientRect();
+      if (!rect.width) return;
+      setSplit(((clientX - rect.left) / rect.width) * 100);
+    }
+
+    compareStage.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      compareStage.setPointerCapture(e.pointerId);
+      updateSplitFromX(e.clientX);
+    });
+    compareStage.addEventListener("pointermove", (e) => {
+      if (dragging) updateSplitFromX(e.clientX);
+    });
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      if (e && e.pointerId && compareStage.hasPointerCapture(e.pointerId)) {
+        compareStage.releasePointerCapture(e.pointerId);
+      }
+    }
+    compareStage.addEventListener("pointerup", endDrag);
+    compareStage.addEventListener("pointercancel", endDrag);
+    compareStage.addEventListener("keydown", (e) => {
+      const cur = Number(compareStage.getAttribute("aria-valuenow") || 50);
+      if (e.key === "ArrowLeft") { e.preventDefault(); setSplit(cur - 5); }
+      if (e.key === "ArrowRight") { e.preventDefault(); setSplit(cur + 5); }
+    });
+    presetButtons.forEach((b) => b.addEventListener("click", () => setSplit(Number(b.dataset.preset))));
+
+    let audioCtx = null;
+    let musicInterval = null;
+    let isMusicOn = true;
+    let noteStep = 0;
+
+    const ROMANTIC_MELODY = [
+      523.25, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 587.33,
+      440.00, 523.25, 659.25, 880.00, 783.99, 659.25, 523.25, 587.33,
+      349.23, 440.00, 523.25, 698.46, 659.25, 523.25, 440.00, 392.00,
+      392.00, 493.88, 587.33, 783.99, 659.25, 587.33, 523.25, 0
+    ];
+
+    function playMusicBoxNote(freq) {
+      if (!freq || !audioCtx || audioCtx.state !== "running") return;
+      const now = audioCtx.currentTime;
+
+      const osc = audioCtx.createOscillator();
+      const subOsc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+
+      subOsc.type = "triangle";
+      subOsc.frequency.setValueAtTime(freq * 2, now);
+
+      const subGain = audioCtx.createGain();
+      subGain.gain.setValueAtTime(0.015, now);
+      subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.065, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+
+      osc.connect(gain);
+      subOsc.connect(subGain);
+      subGain.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      subOsc.start(now);
+      osc.stop(now + 1.4);
+      subOsc.stop(now + 1.4);
+    }
+
+    function startRomanticMusic() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!audioCtx) {
+          audioCtx = new AudioCtx();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        if (!musicInterval) {
+          musicInterval = setInterval(() => {
+            if (!isMusicOn) return;
+            if (audioCtx && audioCtx.state === "suspended") {
+              audioCtx.resume().catch(() => {});
+            }
+            const freq = ROMANTIC_MELODY[noteStep % ROMANTIC_MELODY.length];
+            playMusicBoxNote(freq);
+            noteStep++;
+          }, 460);
+        }
+      } catch (_) {}
+    }
+
+    const musicToggle = document.getElementById("musicToggle");
+    musicToggle.addEventListener("click", () => {
+      isMusicOn = !isMusicOn;
+      if (isMusicOn) {
+        startRomanticMusic();
+        musicToggle.textContent = "🎵 MUSIK ROMANTIS: ON";
+        musicToggle.classList.add("is-playing");
+        musicToggle.setAttribute("aria-pressed", "true");
+      } else {
+        musicToggle.textContent = "🔇 MUSIK: OFF";
+        musicToggle.classList.remove("is-playing");
+        musicToggle.setAttribute("aria-pressed", "false");
+      }
+    });
+
+    startRomanticMusic();
+    ["pointerdown", "touchstart", "click", "keydown"].forEach((evt) => {
+      window.addEventListener(evt, () => {
+        if (isMusicOn) startRomanticMusic();
+      }, { passive: true });
+    });
+
+    const themeToggle = document.getElementById("themeToggle");
+    function setTheme(theme) {
+      const isBerry = theme === "berry";
+      if (isBerry) {
+        document.documentElement.setAttribute("data-theme", "berry");
+        themeToggle.textContent = "🌷 PASTEL PINK";
+        themeToggle.setAttribute("aria-pressed", "true");
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        themeToggle.textContent = "🌸 BERRY DARK";
+        themeToggle.setAttribute("aria-pressed", "false");
+      }
+    }
+
+    themeToggle.addEventListener("click", () => {
+      setTheme(document.documentElement.getAttribute("data-theme") === "berry" ? "light" : "berry");
+    });
+
+    const tcTop = document.getElementById("tcTop");
+    const tcBottom = document.getElementById("tcBottom");
+    const scrubFill = document.getElementById("scrubFill");
+    const scrollPct = document.getElementById("scrollPct");
+    const scrubTrack = document.getElementById("scrubTrack");
+
+    function formatTC(ratio) {
+      const totalFrames = Math.floor(ratio * 30 * 180);
+      const f = totalFrames % 30;
+      const sAll = Math.floor(totalFrames / 30);
+      const s = sAll % 60;
+      const m = Math.floor(sAll / 60) % 60;
+      const h = Math.floor(sAll / 3600);
+      const p = (n) => String(n).padStart(2, "0");
+      return `${p(h)}:${p(m)}:${p(s)}:${p(f)}`;
+    }
+
+    function onScroll() {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(Math.max(window.scrollY / max, 0), 1) : 0;
+      const pct = Math.round(ratio * 100);
+      const tc = formatTC(ratio);
+      tcTop.textContent = tc;
+      tcBottom.textContent = tc;
+      scrubFill.style.width = `${pct}%`;
+      scrollPct.textContent = `${pct}%`;
+    }
+
+    scrubTrack.addEventListener("click", (e) => {
+      const rect = scrubTrack.getBoundingClientRect();
+      const ratio = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      window.scrollTo({ top: ratio * max, behavior: "smooth" });
+    });
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  </script>
+</body>
+</html>
